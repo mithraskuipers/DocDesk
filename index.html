@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocDesk - Document Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ============ App screen ============ -->
+  <div id="appScreen">
+    <header>
+      <a class="appTitle" href="index.html"><span class="brandMark smallMark">D</span> DocDesk</a>
+      <nav class="modeSwitch" aria-label="Document tools">
+        <button id="combineModeBtn" class="modeBtn active" type="button" title="Assemble selected documents and page ranges into one file">Combine</button>
+        <button id="splitModeBtn" class="modeBtn" type="button" title="Save selected page ranges as separate PDFs">Split / Extract</button>
+      </nav>
+      <div class="spacer"></div>
+      <button class="ghostBtn" id="addMoreBtn">＋ Add files</button>
+      <input type="file" id="addMoreInput" accept=".pdf,.docx,.doc,.txt,.md" multiple hidden>
+    </header>
+    <div id="appNotice" role="status" aria-live="polite"></div>
+    <main>
+
+      <!-- ---------- Library ---------- -->
+      <div id="library">
+        <div class="libraryHeading"><h2>Library</h2><button id="libraryAddBtn" class="iconAdd" type="button" title="Add files" aria-label="Add files">+</button></div>
+        <div id="libraryEmpty"><span class="emptyGlyph">＋</span><strong>Your files live here</strong><span>Add files whenever you’re ready.</span><button id="libraryEmptyAddBtn" class="ghostBtn" type="button">Add files</button></div>
+        <div id="libraryList"></div>
+        <div class="formatHint"><strong>Combine</strong> PDF · DOCX · DOC · TXT · MD<br><strong>Split / Extract</strong> PDF · DOCX</div>
+      </div>
+
+      <!-- ---------- Preview ---------- -->
+      <div id="previewPanel">
+        <div id="previewHeader">
+          <span id="previewFileName"></span>
+        </div>
+
+        <div id="previewPlaceholder">
+          <div class="emptyPreviewMark">F</div><strong>Your workspace is ready</strong><span>Choose Combine or Split above. Add files whenever you’re ready.</span><button class="ghostBtn" id="previewAddBtn" type="button">＋ Add files</button>
+        </div>
+
+        <div id="viewerBlock">
+          <div id="viewerMain">
+            <div id="rail"></div>
+            <div id="viewerWrap">
+              <div id="viewerNav">
+                <button id="prevBtn" title="Previous page">‹</button>
+                <span id="pageIndicator">Page 1 of 1</span>
+                <button id="nextBtn" title="Next page">›</button>
+              </div>
+              <div id="canvasScroll">
+                <canvas id="mainCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+          <div id="rangeControls">
+            <div class="field">
+              <label>Start page</label>
+              <div class="numWrap">
+                <input type="number" id="startInput" min="1" value="1">
+                <button id="startCurBtn" title="Use page currently shown">set</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>End page</label>
+              <div class="numWrap">
+                <input type="number" id="endInput" min="1" value="1">
+                <button id="endCurBtn" title="Use page currently shown">set</button>
+              </div>
+            </div>
+            <button id="addRangeBtn" class="parkBtn">Add range to combine</button>
+            <button id="addWholeBtn" class="parkBtn ghostParkBtn">Add entire file</button>
+          </div>
+        </div>
+
+        <div id="textBlock">
+          <pre id="textContentEl"></pre>
+          <div id="textRangeControls">
+          <button id="addWholeTextBtn" class="parkBtn">Add entire file to combine</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- Timeline ---------- -->
+      <div id="timelinePanel">
+        <div id="timelineHead">
+          <h2 id="workspaceTitle">Combine order</h2>
+          <button class="ghostBtn small" id="clearTimelineBtn">Clear</button>
+        </div>
+        <div id="timelineList"></div>
+        <div id="timelineEmpty">Choose a source file, add a page range or the whole file, then arrange the sections here.</div>
+        <button class="ghostBtn" id="previewTimelineBtn" disabled>Preview combined document →</button>
+
+        <div id="outputControls">
+          <h2>Combine into</h2>
+          <select id="formatSelect">
+            <option value="pdf">PDF document</option>
+            <option value="docx">Word document (.docx)</option>
+            <option value="txt">Plain text (.txt)</option>
+          </select>
+          <div class="field">
+            <label>Output file name</label>
+            <input type="text" id="outNameInput" placeholder="combined-document">
+            <div id="outNamePreview"></div>
+          </div>
+          <button id="combineBtn" disabled>Combine &amp; save</button>
+          <div id="combineStatus"></div>
+        </div>
+        <section id="splitControls" hidden>
+          <div class="splitIntro"><span class="toolIcon">↗</span><div><h2>Split / extract pages</h2><p>Save selected ranges as separate PDFs. Add ranges from one or more files, then download them together. DOCX page boundaries are approximate.</p></div></div>
+          <div id="splitNeedFile"><strong>Choose a PDF or Word file</strong><span>Select one in the Library, or add a new file to begin.</span><button class="ghostBtn" id="splitAddFileBtn" type="button">＋ Add files</button></div>
+          <div id="splitRangeArea" hidden>
+          <div class="field">
+            <label>Start page</label>
+            <div class="numWrap"><input type="number" id="splitStartInput" min="1" value="1"><button id="splitStartCurBtn" title="Use page currently shown">set</button></div>
+          </div>
+          <div class="field">
+            <label>End page</label>
+            <div class="numWrap"><input type="number" id="splitEndInput" min="1" value="1"><button id="splitEndCurBtn" title="Use page currently shown">set</button></div>
+          </div>
+          <div class="field"><label>Output name</label><input id="splitNameInput" type="text" placeholder="chapter-one"><div id="splitNamePreview"></div></div>
+          <button id="splitBtn" disabled>Add range to export list</button>
+          </div>
+          <div id="splitQueueSection">
+            <div class="queueHeading"><h3>Separate PDF files</h3><span id="splitQueueCount">0</span></div>
+            <div id="splitQueueEmpty">No ranges added. Choose a PDF or Word file and add a page range.</div>
+            <div id="splitQueueList"></div>
+            <button id="exportSplitQueueBtn" disabled>Download separate PDFs</button>
+            <button id="sendRangesToCombineBtn" class="ghostBtn" hidden>Add these ranges to Combine</button>
+          </div>
+          <div id="splitStatus" aria-live="polite"></div>
+          <div class="splitTip">Need one document in a custom order? Switch to Combine and add the same ranges there.</div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ============ Preview modal ============ -->
+  <div id="previewOverlay">
+    <div id="previewModal">
+      <div id="previewModalHead">
+        <div>
+          <span id="previewModalTitle">Preview</span>
+          <div id="previewModalNote">Combines everything on the timeline into a quick page-by-page preview.</div>
+        </div>
+        <button id="previewCloseBtn" title="Close">×</button>
+      </div>
+      <div id="previewModalBody">
+        <div id="previewModalStatus"></div>
+        <div id="previewNav">
+          <button id="previewPrevBtn" title="Previous page">‹</button>
+          <span id="previewPageIndicator">Page 1 of 1</span>
+          <button id="previewNextBtn" title="Next page">›</button>
+        </div>
+        <div id="previewCanvasScroll">
+          <canvas id="previewCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- third-party libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <!-- app modules, order matters: each attaches to window.Combiner -->
+  <script src="file-loader.js"></script>
+  <script src="viewer.js"></script>
+  <script src="text-extract.js"></script>
+  <script src="richtext.js"></script>
+  <script src="combine.js"></script>
+  <script src="file-save.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
